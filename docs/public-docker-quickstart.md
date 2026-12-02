@@ -2,7 +2,9 @@
 
 This guide configures one local SillyTavern-to-Hermes text path. It uses the pinned Hermes source commit recorded in this repository, a local session proxy build, and the Hermes Bridge extension. The extension runs in SillyTavern; the session proxy is the local service that forwards requests to Hermes. The stack binds its only host port to loopback. The session proxy allows only Hermes's `default` profile in this path: it rejects explicit non-default selections sent through its HTTP or WebSocket APIs, and discards a saved non-default selection before restoring a session so the session uses `default`. It does not configure tools, a host workspace, voice, remote access, or multi-user use.
 
-**Validation status:** on 2026-09-25, the text-only conversation and session-proxy-only restart flow passed in a disposable VM using Docker Engine 29.8.1 and Compose 5.5.1. This run used a fresh local Git clone created from a local Git bundle, at super-project commit `97c73bd9639a42b1f0d80b82c9b77bdbfe9b67e3` with Hermes submodule `5661709c997cb5557cc337fd428b44c598ab43ca`. Anonymous Git access to the public repository has since been verified, but the complete Quick Start has not yet been rerun from an anonymous GitHub clone or validated with the current Hermes pin and local changes.
+**Validation status:** on 2026-12-02, the public text-only path passed in an isolated VM using an anonymous GitHub clone at published bridge commit `ad89b2db59482b4d9c5f41faaf35c1387266f8b0` and Hermes submodule `e8114f7b73be5b0e43ae6edd39055653ad74b09a`. The test used Docker Engine 29.10.1, Compose 5.8.1, SillyTavern 1.19.1, and a local synthetic OpenAI-compatible provider. Two streamed turns completed, and the second provider request contained the first exchange and the new message once each. After a proxy-only restart, the same-page browser harness reload timed out. A new Chromium window reopened the same chat and sent the second turn without resending the first. The synthetic provider rejected auxiliary non-streaming requests and other endpoint probes, so those paths remain unvalidated. Real-model comprehension and memory remain untested.
+
+An earlier test on 2026-09-25 passed the text-only conversation and session-proxy-only restart flow in a disposable VM using Docker Engine 29.8.1 and Compose 5.5.1. That run used a fresh local Git clone created from a local Git bundle, at bridge commit `97c73bd9639a42b1f0d80b82c9b77bdbfe9b67e3` with Hermes submodule `5661709c997cb5557cc337fd428b44c598ab43ca`.
 
 ## Requirements
 
@@ -22,6 +24,12 @@ python3 scripts/check-public-hermes-pin.py
 ```
 
 The check compares the recorded gitlink, checked-out commit, tracked and untracked changes, image tag, this guide, and the current provenance revision and fork URL. It does not inspect ignored files. Compose builds from the local checkout; the image tag is a label, not a source pin. Use a clean clone without extra build-context files for a reproducible build. The Hermes Dockerfile does not consume a `HERMES_GIT_SHA` build argument.
+
+The ingress runs as UID/GID `101:101` and must be able to read the bind-mounted `images/public-proxy-ingress/nginx.conf` on the host. A restrictive clone umask can make the file unreadable and prevent ingress startup. If needed, make only this public configuration file readable:
+
+```sh
+chmod a+r images/public-proxy-ingress/nginx.conf
+```
 
 ## Configure credentials and provider
 
