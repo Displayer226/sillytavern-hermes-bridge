@@ -2,9 +2,24 @@
 
 This guide configures one local SillyTavern-to-Hermes text path. It uses the pinned Hermes source commit recorded in this repository, a local session proxy build, and the Hermes Bridge extension. The extension runs in SillyTavern; the session proxy is the local service that forwards requests to Hermes. The stack binds its only host port to loopback. The session proxy allows only Hermes's `default` profile in this path: it rejects explicit non-default selections sent through its HTTP or WebSocket APIs, and discards a saved non-default selection before restoring a session so the session uses `default`. It does not configure tools, a host workspace, voice, remote access, or multi-user use.
 
-**Validation status:** on 2026-12-02, the public text-only path passed in an isolated VM using an anonymous GitHub clone at published bridge commit `ad89b2db59482b4d9c5f41faaf35c1387266f8b0` and Hermes submodule `e8114f7b73be5b0e43ae6edd39055653ad74b09a`. The test used Docker Engine 29.10.1, Compose 5.8.1, SillyTavern 1.19.1, and a local synthetic OpenAI-compatible provider. Two streamed turns completed, and the second provider request contained the first exchange and the new message once each. After a proxy-only restart, the same-page browser harness reload timed out. A new Chromium window reopened the same chat and sent the second turn without resending the first. The synthetic provider rejected auxiliary non-streaming requests and other endpoint probes, so those paths remain unvalidated. Real-model comprehension and memory remain untested.
+**Validation status:** on 2026-12-02, the public text-only path passed in an isolated VM using an anonymous GitHub clone at published bridge commit `ad89b2db59482b4d9c5f41faaf35c1387266f8b0` and Hermes submodule `e8114f7b73be5b0e43ae6edd39055653ad74b09a`. The test used Docker Engine 29.10.1, Compose 5.8.1, SillyTavern 1.19.1, and a local synthetic OpenAI-compatible provider. Two streamed turns completed, and the second provider request contained the first exchange and the new message once each. After a proxy-only restart, the same-page browser harness reload timed out. A new Chromium window reopened the same chat and sent the second turn without resending the first. The synthetic provider rejected auxiliary non-streaming requests and other endpoint probes, so those paths remain unvalidated. Real-model behavior was evaluated in the separate check below.
 
 An earlier test on 2026-09-25 passed the text-only conversation and session-proxy-only restart flow in a disposable VM using Docker Engine 29.8.1 and Compose 5.5.1. That run used a fresh local Git clone created from a local Git bundle, at bridge commit `97c73bd9639a42b1f0d80b82c9b77bdbfe9b67e3` with Hermes submodule `5661709c997cb5557cc337fd428b44c598ab43ca`.
+
+**Limited real-model check.** On 2026-12-02, an isolated VM ran published
+bridge commit `d032a37de63dea0bed158b2843431fb737fa10aa` with Hermes
+`e8114f7b73be5b0e43ae6edd39055653ad74b09a`, SillyTavern 1.19.1, and
+`qwen3.6-27b` through a local OpenAI-compatible provider. One run verified
+same-page WebSocket reconnection after a proxy-only restart and recall in
+the same chat. Its third send timed out. A separate two-turn check in a
+fresh chat verified French-to-English switching, one generation request
+per message, and normal stream termination. The browser harness observed
+chat persistence and the release of SillyTavern's send lock after each
+turn before treating send as available.
+
+The real-model checks cover this model and setup. They recorded counts
+and HTTP status for auxiliary calls. The purpose and output of those
+calls, longer conversations, and cross-chat memory remain untested.
 
 ## Requirements
 
